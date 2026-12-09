@@ -17,6 +17,7 @@ A full-stack task manager. Users sign up, create and manage their own tasks, and
 - [API documentation](#api-documentation)
 - [Tests](#tests)
 - [CI/CD (GitLab)](#cicd-gitlab)
+- [Deployment (AWS EC2)](#deployment-aws-ec2)
 - [Performance: `/forecast`](#performance-forecast)
 - [Assumptions and decisions](#assumptions-and-decisions)
 - [Known limitations](#known-limitations)
@@ -269,6 +270,28 @@ build:  build-server  →  docker build ./server
 
 - **If a test or the type check fails,** the pipeline fails and the build stage is skipped.
 - **On `main`,** both images are pushed to the GitLab Container Registry, tagged with the commit SHA and `latest`.
+
+## Deployment (AWS EC2)
+
+**Deploy:**
+
+1. Create an EC2 instance and install Docker.
+2. Put a `.env` file with the real secrets on the server.
+3. GitLab CI builds the Docker images and saves them with the commit ID as the tag.
+4. On the server, download the new images and start them:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+**Rollback:**
+
+Every release stays saved in GitLab under its commit ID. If a release breaks, start the previous one again:
+
+```bash
+TAG=<previous-commit-id> docker compose up -d
+```
 
 ## Performance: `/forecast`
 
